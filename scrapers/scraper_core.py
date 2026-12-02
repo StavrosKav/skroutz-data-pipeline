@@ -44,7 +44,7 @@ logger = logging.getLogger(__name__)
 CARD_SELECTOR = "li.cf.card"
 NAME_LINK_SELECTOR = "a.js-sku-link.pic"
 SPECS_SELECTOR = "div.card-content > p"
-PRICE_SELECTOR = "div.price.react-component.reviewable div a"
+PRICE_SELECTOR = 'div.price a[data-e2e-testid="sku-price-link"]'
 INSTALLMENTS_SELECTOR = "span.installments-label"
 RATING_SELECTOR = "div.rating-with-count span"
 REVIEWS_SELECTOR = "div.rating-with-count a:last-child"

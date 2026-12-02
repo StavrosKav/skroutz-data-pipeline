@@ -45,7 +45,7 @@ class _LxmlElement:
 
 class TestParseCardFixture(unittest.TestCase):
     """
-    Parses a real listing card captured from skroutz.gr on 2026-07-17.
+    Parses a real listing card captured from skroutz.gr on 2026-12-02.
 
     This is the markup-change early-warning test: if skroutz renames a class,
     re-capture the fixture (first card's outerHTML from any listing page) —
@@ -63,29 +63,29 @@ class TestParseCardFixture(unittest.TestCase):
         cls.row = parse_card(_LxmlElement(card), extract_memory_info=True)
 
     def test_product_title(self):
-        self.assertEqual(self.row["Product"], "Samsung Galaxy A17 5G Dual SIM (4/128GB) Μπλε")
+        self.assertEqual(self.row["Product"], "Apple iPhone 17 Pro (12/256GB) Deep Blue")
 
     def test_link_absolute_and_stripped(self):
         self.assertEqual(
             self.row["Link"],
-            "https://www.skroutz.gr/s/62516671/samsung-galaxy-a17-5g-dual-sim-4-128gb-mple.html",
+            "https://www.skroutz.gr/s/62956504/apple-iphone-17-pro-12-256gb-deep-blue.html",
         )
 
     def test_price(self):
-        self.assertEqual(self.row["Price_EUR"], "174.00")
+        self.assertEqual(self.row["Price_EUR"], "1.290.00")
 
     def test_reviews_count(self):
-        self.assertEqual(self.row["Reviews"], "109")
+        self.assertEqual(self.row["Reviews"], "186")
 
     def test_rating(self):
         self.assertEqual(self.row["Rating"], "4.7")
 
     def test_installments(self):
-        self.assertEqual(self.row["Installments_per_month"], "30,50")
-        self.assertEqual(self.row["Installments_in_total"], "6")
+        self.assertEqual(self.row["Installments_per_month"], "35,83")
+        self.assertEqual(self.row["Installments_in_total"], "36")
 
     def test_specs(self):
-        self.assertIn("Κάμερα 50MP", self.row["Specs"])
+        self.assertIn("Κάμερα 48MP", self.row["Specs"])
 
 
 # ─────────────────────────────────────────────────────────────────────────────
