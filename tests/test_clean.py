@@ -10,7 +10,8 @@ import unittest
 from unittest.mock import patch
 
 import importlib as _imp
-from etl.clean_phones import extract_ram_storage
+from etl.clean_phones import extract_camera, extract_ram_storage
+from etl import clean_smartwatches
 
 
 # ── clean_price
@@ -109,6 +110,93 @@ class TestExtractRamStorage(unittest.TestCase):
     def test_high_ram(self):
         row = self._row(product="Gaming Phone (16/512GB) Gray")
         self.assertEqual(extract_ram_storage(row), (16, 512))
+
+    def test_sub_gb_ram_storage_fallback(self):
+        self.assertEqual(extract_ram_storage(self._row(product="Mobiwire (0.5/4GB) Κινητό")), (None, 4))
+        self.assertEqual(extract_ram_storage(self._row(product="Energizer (32MB/2GB) Κινητό")), (None, 2))
+
+    def test_storage_only_fallback(self):
+        self.assertEqual(extract_ram_storage(self._row(product="Garett OneKid (16GB)")), (None, 16))
+        self.assertEqual(extract_ram_storage(self._row(memory_info="Μνήμη: 128GB, 48/128MB")), (None, 128))
+        self.assertEqual(extract_ram_storage(self._row(product="XO H150 (32MB)")), (None, None))
+
+
+class TestExtractCamera(unittest.TestCase):
+
+    def test_main_camera_with_mp(self):
+        self.assertEqual(extract_camera('Κύρια Κάμερα 48MP, Οθόνη: OLED 6.3"'), "Κύρια 48MP")
+
+    def test_empty_main_camera_placeholder_returns_none(self):
+        self.assertIsNone(extract_camera('Κύρια Κάμερα , Οθόνη: 2.4"'))
+
+    def test_single_camera_preserved(self):
+        self.assertEqual(extract_camera('Μονή Κάμερα, Οθόνη: 2.8"'), "Μονή")
+
+
+class TestSmartwatchBrandParsing(unittest.TestCase):
+
+    def test_normal_brands(self):
+        self.assertEqual(
+            clean_smartwatches.parse_smartwatch_brand_model("Garmin Forerunner 55 42mm"),
+            ("Garmin", "Forerunner 55 42mm"),
+        )
+
+    def test_prefix_stripping(self):
+        cases = [
+            ("Smartwatch Denver Electronics Swg-345b", ("Denver", "Electronics Swg-345b")),
+            ("Έξυπνο Ρολόι Gravity Gt22-1", ("Gravity", "Gt22-1")),
+            ("Εξυπνο Ρολοϊ Gravity Gt21-3", ("Gravity", "Gt21-3")),
+            ("Ρολόι Reflex Smartwatch Ra51", ("Reflex", "Smartwatch Ra51")),
+            ("Unisex Smartwatch Gravity Gt12-2", ("Gravity", "Gt12-2")),
+            ("Men's Smart Watch Nubi Ak55", ("Nubi", "Ak55")),
+        ]
+        for title, expected in cases:
+            with self.subTest(title=title):
+                self.assertEqual(clean_smartwatches.parse_smartwatch_brand_model(title), expected)
+
+    def test_tricky_real_brands_preserved(self):
+        cases = [
+            ("Black Shark BS-GT Neo Ασημί", "Black Shark"),
+            ("3Guys 3GW950 45mm", "3Guys"),
+            ("4teen-4ty 20-1413 Μαύρο", "4teen-4ty"),
+            ("NO.1 Dt Ultra 2 Ασημί", "NO.1"),
+            ("DAS.4 ST50 Μαύρο", "DAS.4"),
+        ]
+        for title, expected_brand in cases:
+            with self.subTest(title=title):
+                brand, _ = clean_smartwatches.parse_smartwatch_brand_model(title)
+                self.assertEqual(brand, expected_brand)
+
+    def test_fake_and_generic_brands_rejected(self):
+        cases = [
+            "Smartwatch Cr6001 Heart Rate",
+            "40mm Gold",
+            "Μαύρο",
+            "Ultra 9 Max",
+            "T900 Pro Max 42mm",
+            "Fitness Tracker Smart Bracelet 42mm",
+            "N/A",
+        ]
+        for title in cases:
+            with self.subTest(title=title):
+                brand, _ = clean_smartwatches.parse_smartwatch_brand_model(title)
+                self.assertIsNone(brand)
+
+    def test_enrich_updates_dataframe(self):
+        import pandas as pd
+        df = pd.DataFrame({
+            "Product": [
+                "Smartwatch Microwear Dm59 Grey",
+                "Black Shark BS-GT Neo Ασημί",
+                "T900 Pro Max 42mm",
+            ],
+            "Brand": ["Smartwatch", "Black", "T900"],
+            "Model": ["Microwear Dm59 Grey", "Shark BS-GT Neo Ασημί", "Pro Max 42mm"],
+        })
+        clean_smartwatches.enrich(df)
+        self.assertEqual(df["Brand"].iloc[0], "Microwear")
+        self.assertEqual(df["Brand"].iloc[1], "Black Shark")
+        self.assertTrue(pd.isna(df["Brand"].iloc[2]))
 
 
 # ─────────────────────────────────────────────────────────────────────────────

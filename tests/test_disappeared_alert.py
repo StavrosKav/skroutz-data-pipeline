@@ -36,3 +36,34 @@ def test_rule_matches_view():
     assert rp.DISAPPEARED_DAYS == 30
     with open("sql/vw_disappeared.sql", encoding="utf-8") as f:
         assert "30 days" in f.read()
+
+
+def test_disappeared_email_mentions_30_days_not_1_2_days(monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import MagicMock
+
+    row = SimpleNamespace(
+        brand="Apple",
+        model="Watch",
+        category="smartwatch",
+        product_name="Apple Watch",
+        last_seen=dt.date(2026, 9, 28),
+        days_since_last_seen=31,
+        skroutz_link="https://www.skroutz.gr/s/1/x.html",
+    )
+    eng = MagicMock()
+    eng.connect.return_value.__enter__.return_value = MagicMock()
+    sent = {}
+
+    monkeypatch.setattr(rp, "GMAIL_APP_PASSWORD", "x")
+    monkeypatch.setattr(rp, "get_engine", lambda: eng)
+    monkeypatch.setattr(rp, "newly_disappeared_rows", lambda conn, today: [row])
+    monkeypatch.setattr(rp._notif, "tg_disappeared", lambda rows: None)
+    monkeypatch.setattr(rp, "_send_html_email", lambda **kw: sent.update(kw))
+
+    rp.send_disappeared_alert()
+
+    assert "30 days" in sent["html"]
+    assert "30 days" in sent["plain"]
+    assert "1\u20132 days" not in sent["html"]
+    assert "last 2 days" not in sent["plain"]

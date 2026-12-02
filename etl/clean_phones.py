@@ -52,6 +52,32 @@ def extract_ram_storage(row):
             storage *= 1000
         return ram, storage
 
+    # Pattern 3: sub-1GB RAM + GB/TB storage e.g. "(0.5/4GB)", "(0.512/4GB)", "(32MB/2GB)"
+    match = re.search(r'\(\s*(?:\d+\.\d+|\d+\s*MB)\s*/\s*(\d+)\s*(GB|TB)\s*\)', text, re.IGNORECASE)
+    if match:
+        storage = int(match.group(1))
+        if match.group(2).upper() == 'TB':
+            storage *= 1000
+        return None, storage
+
+    # Pattern 4: storage-only in parentheses e.g. "(4GB)", "(16GB)", "(64GB)", "(1TB)"
+    match = re.search(r'\(\s*(\d+)\s*(GB|TB)\s*\)', text, re.IGNORECASE)
+    if match:
+        storage = int(match.group(1))
+        if match.group(2).upper() == 'TB':
+            storage *= 1000
+        if storage >= 2:
+            return None, storage
+
+    # Pattern 5: Greek label with storage-only before MB pair e.g. "Μνήμη: 128GB, 48/128MB"
+    match = re.search(r'Μνήμη:\s*(\d+)\s*(GB|TB)\b', text, re.IGNORECASE)
+    if match:
+        storage = int(match.group(1))
+        if match.group(2).upper() == 'TB':
+            storage *= 1000
+        if storage >= 2:
+            return None, storage
+
     return None, None
 
 
@@ -64,7 +90,10 @@ def extract_camera(specs):
     if pd.isna(specs):
         return None
     m = re.search(r'([^,]*Κάμερα[^,]*)', specs)
-    return m.group(1).strip().replace(' Κάμερα', '') if m else None
+    if not m:
+        return None
+    cleaned = m.group(1).strip().replace(' Κάμερα', '').strip()
+    return None if cleaned in ("", "Κύρια") else cleaned
 
 def extract_display(specs):
     """Return the display description (e.g. 'OLED 6.3"')."""

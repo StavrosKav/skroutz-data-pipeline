@@ -663,12 +663,12 @@ def send_disappeared_alert():
         )
     note = (
         '<div style="margin-top:18px;padding:13px 16px;background:#fffbeb;border-left:3px solid #f59e0b;border-radius:4px;">'
-        '<p style="margin:0;font-size:12px;color:#92400e;">These products have not appeared in any scrape for 1–2 days. '
+        '<p style="margin:0;font-size:12px;color:#92400e;">These products have not appeared in any scrape for more than 30 days. '
         'They may be discontinued, out of stock, or temporarily unlisted.</p></div>'
     )
     body_html = (
         f'<p style="margin:0 0 16px;font-size:14px;color:#374151;">'
-        f'<strong>{len(rows)}</strong> product(s) were not seen in the last 1–2 days.</p>'
+        f'<strong>{len(rows)}</strong> product(s) crossed 30 days unseen today.</p>'
         f'<div style="overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:8px;border:1px solid #e8ecf0;">'
         f'<table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;min-width:480px;">'
         f'{thead}<tbody>{"".join(tbody_rows)}</tbody></table></div>{note}'
@@ -682,7 +682,7 @@ def send_disappeared_alert():
         )
         plain_lines.append(f"  {r.skroutz_link}")
     plain = (
-        f"{len(rows)} product(s) disappeared from Skroutz in the last 2 days "
+        f"{len(rows)} product(s) crossed 30 days unseen on Skroutz "
         f"({datetime.date.today()}):\n\n" + "\n".join(plain_lines)
     )
     try:
@@ -690,7 +690,7 @@ def send_disappeared_alert():
             subject = f"[Skroutz] {len(rows)} product(s) disappeared — {datetime.date.today()}",
             html    = _html_shell(
                 title    = f"{len(rows)} Products Disappeared",
-                subtitle = f"Not seen in the last 1–2 days · {datetime.date.today()}",
+                subtitle = f"Not seen for more than 30 days · {datetime.date.today()}",
                 body     = body_html,
             ),
             plain = plain,
