@@ -10,8 +10,8 @@ https://github.com/user-attachments/assets/2b7e3638-a83b-4ccc-987e-8aa1f9bd9045
 
 [![CI](https://github.com/StavrosKav/skroutz-data-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/StavrosKav/skroutz-data-pipeline/actions/workflows/ci.yml)
 <!-- STATS:BADGES:START -->
-![Products](https://img.shields.io/badge/Products-24%2C600-blue?style=flat-square)
-![Snapshots](https://img.shields.io/badge/Snapshots-1335k-green?style=flat-square)
+![Products](https://img.shields.io/badge/Products-24%2C639-blue?style=flat-square)
+![Snapshots](https://img.shields.io/badge/Snapshots-1341k-green?style=flat-square)
 <!-- STATS:BADGES:END -->
 ![Ask eval](https://img.shields.io/badge/ask_eval-21%E2%80%9323%2F23-blueviolet?style=flat-square)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
@@ -62,13 +62,13 @@ Products are counted once per `skroutz_id`, after merging duplicates created by 
 <!-- STATS:TABLE:START -->
 | Category | Products | Snapshots | Avg Price | Range | Brands (5+ products) |
 |---|---|---|---|---|---|
-| Laptop | 10,331 | 466,094 | €1,764 | €52–€68,618 | 25 |
-| Phone | 5,099 | 242,342 | €342 | €9–€3,859 | 71 |
-| Smartwatch | 7,150 | 533,075 | €93 | €4–€3,399 | 255 |
-| Tablet | 2,020 | 93,284 | €590 | €31–€7,892 | 38 |
-| **Total** | **24,600** | **1,334,795** | | | |
+| Laptop | 10,346 | 468,297 | €1,765 | €52–€68,618 | 25 |
+| Phone | 5,102 | 243,319 | €342 | €9–€3,859 | 71 |
+| Smartwatch | 7,165 | 535,696 | €93 | €4–€3,399 | 255 |
+| Tablet | 2,026 | 93,745 | €590 | €31–€7,892 | 38 |
+| **Total** | **24,639** | **1,341,057** | | | |
 
-Updated daily via Task Scheduler · last pipeline run: 2026-12-16
+Updated daily via Task Scheduler · last pipeline run: 2026-12-17
 <!-- STATS:TABLE:END -->
 
 ## The AI part: an agent you can check
